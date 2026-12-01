@@ -1,0 +1,10 @@
+[
+  {"file":"Aqw.Installation.psm1","rule":"PSUseShouldProcessForStateChangingFunctions","symbol":"New-AqwDirectory","reason":"Private filesystem primitive below the authorized transaction or distribution generator."},
+  {"file":"Aqw.Installation.psm1","rule":"PSUseShouldProcessForStateChangingFunctions","symbol":"Set-AqwFile","reason":"Private transaction and rollback primitive below the authorization boundary. A second prompt during rollback could leave partial writes."},
+  {"file":"Installation.Tests.ps1","rule":"PSUseShouldProcessForStateChangingFunctions","symbol":"New-FixturePackage","reason":"Pester helper writes only to its synthetic fixture."},
+  {"file":"Installation.Tests.ps1","rule":"PSUseShouldProcessForStateChangingFunctions","symbol":"Set-FixtureManifest","reason":"Pester helper writes only to its synthetic fixture."},
+  {"file":"Installation.Tests.ps1","rule":"PSUseShouldProcessForStateChangingFunctions","symbol":"New-FixtureUpdate","reason":"Pester helper builds only a synthetic package."},
+  {"file":"Installation.Tests.ps1","rule":"PSUseDeclaredVarsMoreThanAssignments","symbol":"savedCodexHome","reason":"BeforeEach value consumed in AfterEach."},
+  {"file":"Installation.Tests.ps1","rule":"PSUseDeclaredVarsMoreThanAssignments","symbol":"savedProfile","reason":"BeforeEach value consumed in AfterEach."},
+  {"file":"Installation.Tests.ps1","rule":"PSUseDeclaredVarsMoreThanAssignments","symbol":"junction","reason":"Lifecycle fixture shared by BeforeEach, It and AfterEach."}
+]

@@ -1,0 +1,5 @@
+# The distribution manifest hashes the exact payload bytes.
+/quality/** -text
+/skills/quality-bootstrap/** -text
+/instructions/AGENTS.aqw.md -text
+/install-manifest.json text eol=lf

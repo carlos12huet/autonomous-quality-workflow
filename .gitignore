@@ -1,0 +1,14 @@
+# Local environments and evidence
+.env
+.env.*
+.codex-quality-local/
+quality-projects/
+reports/
+*.log
+__pycache__/
+
+# Editor and operating system files
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

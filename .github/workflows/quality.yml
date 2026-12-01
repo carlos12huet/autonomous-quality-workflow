@@ -1,0 +1,130 @@
+name: AQW quality
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  installer:
+    name: Installer (${{ matrix.shell }})
+    runs-on: windows-2022
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        shell: [powershell, pwsh]
+    defaults:
+      run:
+        shell: ${{ matrix.shell }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - name: Provision Pester in the runner temp directory
+        shell: pwsh
+        run: |
+          $dir = New-Item -ItemType Directory -Path "$env:RUNNER_TEMP/aqw-modules" -Force
+          Save-Module -Name Pester -RequiredVersion 4.10.1 -Path $dir.FullName -Repository PSGallery -Force
+      - name: Test installation and security boundaries
+        run: |
+          ./qa/Test-Installer.ps1 -EvidenceDirectory ./reports/ci -PesterManifest "$env:RUNNER_TEMP/aqw-modules/Pester/4.10.1/Pester.psd1" -Coverage:('${{ matrix.shell }}' -eq 'pwsh')
+      - name: Summarize installer coverage and skipped tests
+        if: ${{ !cancelled() }}
+        shell: pwsh
+        run: |
+          $resultPath = 'reports/ci/installer.json'
+          if (!(Test-Path -LiteralPath $resultPath)) { throw 'Installer evidence unavailable. Check the preceding steps.' }
+          $result = Get-Content -LiteralPath $resultPath -Raw | ConvertFrom-Json
+          [xml] $nunit = Get-Content -LiteralPath reports/ci/pester.xml -Raw
+          $omitted = @($nunit.SelectNodes('//test-case[@executed="False"]'))
+          if ($omitted.Count -ne $result.skipped -or $omitted.Count -gt 1) {
+            throw 'Unexpected omitted tests or inconsistent installer evidence.'
+          }
+          if ($omitted.Count -and $omitted[0].description -cne 'rejects a file symlink and leaves the target unchanged') {
+            throw 'Only the explicitly documented file-symlink skip is allowed.'
+          }
+          "Installer PowerShell $($result.powershell): $($result.passed) passed, $($result.failed) failed, $($result.skipped) skipped." |
+            Add-Content -LiteralPath $env:GITHUB_STEP_SUMMARY
+          if ($omitted.Count) {
+            Write-Warning 'Path safety remains PARTIAL: Windows file-symlink test skipped.'
+            'Path safety PARTIAL. Windows file-symlink test skipped.' | Add-Content -LiteralPath $env:GITHUB_STEP_SUMMARY
+          }
+          if ($null -ne $result.coverage) {
+            "Instrumented lines: $($result.coverage.line_percent)%. Branch coverage: $($result.coverage.branch_coverage)." |
+              Add-Content -LiteralPath $env:GITHUB_STEP_SUMMARY
+          }
+      - name: Publish installer evidence
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: installer-${{ matrix.shell }}
+          path: |
+            reports/ci/installer.json
+            reports/ci/pester.xml
+          if-no-files-found: ignore
+          retention-days: 7
+
+  distribution:
+    name: Distribution, static analysis and secrets
+    runs-on: windows-2022
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
+        with:
+          python-version: '3.12.10'
+      - name: Validate manifest, SHA-256, Markdown, Skills and policies
+        shell: pwsh
+        run: |
+          python -m venv "$env:RUNNER_TEMP/aqw-python"
+          $python = "$env:RUNNER_TEMP/aqw-python/Scripts/python.exe"
+          & $python -m pip install --disable-pip-version-check --only-binary=:all: -r qa/requirements.txt
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          New-Item -ItemType Directory -Path reports/ci -Force | Out-Null
+          & $python qa/validate.py 2>&1 | Tee-Object -FilePath reports/ci/structure.log
+          exit $LASTEXITCODE
+      - name: Test isolated pilot helpers
+        if: '!cancelled()'
+        shell: pwsh
+        run: |
+          $python = "$env:RUNNER_TEMP/aqw-python/Scripts/python.exe"
+          New-Item -ItemType Directory -Path reports/ci -Force | Out-Null
+          & $python -B -m unittest discover -s tests -p test_bootstrap_pilot.py -v 2>&1 |
+            Tee-Object -FilePath reports/ci/pilot-tests.log
+          exit $LASTEXITCODE
+      - name: Analyze PowerShell
+        if: '!cancelled()'
+        shell: pwsh
+        run: |
+          $dir = New-Item -ItemType Directory -Path "$env:RUNNER_TEMP/aqw-modules" -Force
+          Save-Module -Name PSScriptAnalyzer -RequiredVersion 1.24.0 -Path $dir.FullName -Repository PSGallery -Force
+          ./qa/Invoke-Static.ps1 -AnalyzerManifest "$($dir.FullName)/PSScriptAnalyzer/1.24.0/PSScriptAnalyzer.psd1" -EvidenceDirectory ./reports/ci
+      - name: Scan for secrets
+        if: '!cancelled()'
+        shell: pwsh
+        run: |
+          $dir = New-Item -ItemType Directory -Path "$env:RUNNER_TEMP/aqw-gitleaks" -Force
+          $archive = Join-Path $dir.FullName gitleaks.zip
+          Invoke-WebRequest -Uri 'https://github.com/gitleaks/gitleaks/releases/download/v8.24.3/gitleaks_8.24.3_windows_x64.zip' -OutFile $archive -TimeoutSec 45
+          if ((Get-FileHash -LiteralPath $archive -Algorithm SHA256).Hash -ne '3f1a35578631dbfe633cc5b49e6c906e55ff14a4bfd7336a10fb27fe33b6dcd2') { throw 'Gitleaks archive integrity check failed.' }
+          Expand-Archive -LiteralPath $archive -DestinationPath $dir.FullName
+          & "$env:RUNNER_TEMP/aqw-python/Scripts/python.exe" qa/scan_secrets.py --gitleaks "$($dir.FullName)/gitleaks.exe" --report reports/ci/secrets.json
+          exit $LASTEXITCODE
+      - name: Publish redacted distribution evidence
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: distribution-evidence
+          path: |
+            reports/ci/structure.log
+            reports/ci/pilot-tests.log
+            reports/ci/analyzer.json
+            reports/ci/secrets.json
+          if-no-files-found: ignore
+          retention-days: 7

@@ -1,0 +1,26 @@
+{
+  "project": "autonomous-quality-workflow",
+  "version": "0.1.0",
+  "destination_root": "${CODEX_HOME}",
+  "files": [
+    {"source":"quality/README.md","destination":"quality/README.md","action":"copy","sha256":"5d322fab9218651cc590cc4423ffcf6303cbd0cc941a29e5cc4badf443c13e33"},
+    {"source":"quality/policies/base-quality-policy.md","destination":"quality/policies/base-quality-policy.md","action":"copy","sha256":"3396e26bb76d2da631383a72559ee32d61a256601c5d9b5bc42c7c6890dc805c"},
+    {"source":"quality/policies/execution-policy.md","destination":"quality/policies/execution-policy.md","action":"copy","sha256":"2559afdea67e317d4ecfae51f7fb5bf1e4c149c4fca48e2302ea34e6f7db14dd"},
+    {"source":"quality/policies/risk-levels.md","destination":"quality/policies/risk-levels.md","action":"copy","sha256":"cb7bf30449270ad16cb6a0b883ab29a9cf5c2c233d028b9a5e41906c010df69b"},
+    {"source":"quality/profiles/_template.md","destination":"quality/profiles/_template.md","action":"copy","sha256":"b019e24ebd60b78d392ebc889da726c0a65c6fd4d481f2d66901ca2011d462c8"},
+    {"source":"quality/profiles/dotnet.md","destination":"quality/profiles/dotnet.md","action":"copy","sha256":"c91f398f4f72e958cbd8cb59b73612d939eae4cc335d97fa368a3308b77947ab"},
+    {"source":"quality/profiles/java-spring.md","destination":"quality/profiles/java-spring.md","action":"copy","sha256":"1ad205ccfd86fb1ec250a4ca3ccebd3db4badd20d1b5e642114046dcb6daf862"},
+    {"source":"quality/profiles/php-laravel.md","destination":"quality/profiles/php-laravel.md","action":"copy","sha256":"8f23f1fc8bd49ad63409428df4aa9f8f3702f20c6c1ce848fd6efb3e31690be4"},
+    {"source":"quality/profiles/python-fastapi.md","destination":"quality/profiles/python-fastapi.md","action":"copy","sha256":"f67be6393585e3657c0962ab4dcb4db007b5396e73508e60d284fdb2e2c7ea60"},
+    {"source":"quality/profiles/react-vite.md","destination":"quality/profiles/react-vite.md","action":"copy","sha256":"714ee75b9c6c6ca7cb9354a914383e99b21a0a9b6947f481dee7966abf5e8990"},
+    {"source":"quality/profiles/typescript-next.md","destination":"quality/profiles/typescript-next.md","action":"copy","sha256":"5fd57ee63b77235bd18326e2495f49e45936c2a34a5dc49ba60a3b3d99cbf63c"},
+    {"source":"quality/templates/QUALITY.md","destination":"quality/templates/QUALITY.md","action":"copy","sha256":"d6475a365f4432d6f484cfed509fa51b14dd50c143f0aad5ff846c94eb7dd653"},
+    {"source":"skills/quality-bootstrap/SKILL.md","destination":"skills/quality-bootstrap/SKILL.md","action":"copy","sha256":"f4c7dacc99d08f17cd14078ae598299f90189a4e0977e977cab52fc52c771492"},
+    {"source":"skills/quality-bootstrap/agents/openai.yaml","destination":"skills/quality-bootstrap/agents/openai.yaml","action":"copy","sha256":"011c483b71109418e5739fc7d6fa2e45989de1934a69e10f07a543d24ef54181"},
+    {"source":"skills/quality-bootstrap/references/execution-infrastructure.md","destination":"skills/quality-bootstrap/references/execution-infrastructure.md","action":"copy","sha256":"9da6f605117b0420b4d543044b8b8c7a0a59b68a1e478af0f95bd4c1046aab53"},
+    {"source":"skills/quality-bootstrap/references/local-collaborator.md","destination":"skills/quality-bootstrap/references/local-collaborator.md","action":"copy","sha256":"fdad05b86a37ee06c540fd296bc1fc39a5d7382154ec33083275817da9e10982"},
+    {"source":"skills/quality-bootstrap/references/project-mode.md","destination":"skills/quality-bootstrap/references/project-mode.md","action":"copy","sha256":"00c10a040afd910981736341e61ee24f63e6ee23041f4b334436d6c739ffa676"},
+    {"source":"skills/quality-bootstrap/references/project-to-local.md","destination":"skills/quality-bootstrap/references/project-to-local.md","action":"copy","sha256":"9a1c2bcee7f94b4935c2d4c572b909386a298fca5c5d57e66a7a840bb963f34e"},
+    {"source":"instructions/AGENTS.aqw.md","destination":"AGENTS.md","action":"merge-section","section_heading":"Autonomous Quality Workflow (AQW)","legacy_section_heading":"Autonomous Quality Workflow (Global)","sha256":"1e42a3e925faebf536c2ed345faf45948def80e3d1fff1219c6755a30ae9957d"}
+  ]
+}
